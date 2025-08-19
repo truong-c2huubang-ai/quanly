@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUẢN LÝ HỌC TẬP LỚP 7A1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .view { display: none; }
+        .view.active { display: block; }
+        .tab-btn.active { border-color: #3b82f6; color: #3b82f6; background-color: #eff6ff; }
+        .modal { display: none; }
+        .modal.active { display: flex; }
+        .chartjs-render-monitor .chart-value-label {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="container mx-auto p-4 max-w-6xl">
+        <div id="app" class="bg-white rounded-2xl shadow-xl overflow-hidden min-h-[80vh]">
+            
+            <header class="bg-gradient-to-r from-blue-600 to-indigo-700 p-5 text-white text-center shadow-md relative flex flex-col items-center">
+                 <!-- Real-time clock -->
+                <div id="realtime-clock" class="absolute top-4 left-4 bg-blue-800 bg-opacity-30 px-3 py-1 rounded text-lg font-mono shadow"></div>
+<div class="flex items-center justify-center mb-2 space-x-3">
+                    <img src="https://i.postimg.cc/Y9bXV9Qg/490499472-122105686070827577-844363480976428095-n.jpg" alt="Trường THCS Hữu Bằng" class="w-14 h-14 rounded-full border-2 border-white shadow-md object-cover bg-white">
+                    <div class="text-left">
+                        <h1 class="text-2xl md:text-3xl font-bold">QUẢN LÝ HỌC TẬP LỚP 7A1</h1>
+                        <p class="mt-1 text-indigo-200 text-sm">THCS Hữu Bằng</p>
+                    </div>
+                </div>
+                <div id="user-info" class="absolute top-4 right-4 text-right"></div>
+            </header>
+
+            <main class="p-4 sm:p-6 md:p-8">
+                <!-- Login View -->
+                <div id="login-view" class="view active">
+                    <h2 class="text-2xl font-bold text-center mb-8">Chào mừng! Vui lòng chọn tên của bạn</h2>
+                    <div class="max-w-md mx-auto">
+                        <select id="student-select" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 transition"></select>
+                        <div id="password-container" class="mt-4 hidden">
+                            <label for="student-password" class="block text-sm font-medium text-gray-700 mb-1">Mật khẩu</label>
+                            <input type="password" id="student-password" class="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 transition" placeholder="Nhập mật khẩu của bạn">
+                        </div>
+                        <p id="student-login-error" class="text-red-500 text-sm mt-2 h-4 text-center"></p>
+                        <button id="login-btn" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg mt-6 hover:bg-blue-700 transition-transform transform hover:scale-105">Vào Hệ Thống</button>
+                        <div class="text-center mt-6">
+                            <button id="teacher-login-prompt-btn" class="text-sm text-gray-600 hover:text-blue-700 hover:underline">Đăng nhập với tư cách Giáo viên</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student/TeamLead/Monitor View -->
+                <div id="dashboard-view" class="view">
+                    <div id="student-tabs" class="flex border-b mb-6 overflow-x-auto">
+                         <button data-tab="assignments" class="tab-btn py-2 px-4 font-semibold border-b-2 active flex-shrink-0">
+                            <i class="fa-solid fa-file-pen mr-2"></i>Nộp bài
+                        </button>
+                        <button id="stats-tab-btn" data-tab="stats" class="tab-btn py-2 px-4 font-semibold border-b-2 flex-shrink-0 hidden">
+                            <i class="fa-solid fa-chart-line mr-2"></i>Thống kê
+                        </button>
+                    </div>
+                    <div id="tab-assignments" class="tab-content active">
+                        <h2 class="text-2xl font-bold mb-1">Bài tập hôm nay</h2>
+                        <p class="text-gray-500 mb-6">Hôm nay là <span id="current-date"></span></p>
+                        <div id="assignment-list" class="space-y-4"></div>
+                    </div>
+                    <div id="tab-stats" class="tab-content hidden">
+                        <!-- Stats content will be rendered here -->
+                    </div>
+                </div>
+
+                <!-- Teacher View -->
+                <div id="teacher-view" class="view">
+                    <div class="flex border-b mb-6 overflow-x-auto">
+                        <button data-tab="dashboard" class="tab-btn py-2 px-4 font-semibold border-b-2 active flex-shrink-0">
+                            <i class="fa-solid fa-chart-pie mr-2"></i>Bảng điều khiển
+                        </button>
+                        <button data-tab="stats" class="tab-btn py-2 px-4 font-semibold border-b-2 flex-shrink-0">
+                            <i class="fa-solid fa-chart-line mr-2"></i>Thống kê
+                        </button>
+                        <button data-tab="schedule" class="tab-btn py-2 px-4 font-semibold border-b-2 flex-shrink-0">
+                            <i class="fa-solid fa-calendar-days mr-2"></i>Quản lý TKB
+                        </button>
+                        <button data-tab="users" class="tab-btn py-2 px-4 font-semibold border-b-2 flex-shrink-0">
+                            <i class="fa-solid fa-users-cog mr-2"></i>Quản lý người dùng
+                        </button>
+                    </div>
+
+                    <div id="tab-dashboard-teacher" class="tab-content active">
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <div class="lg:col-span-2">
+                                <h3 class="text-xl font-semibold mb-4">Chi tiết nộp bài</h3>
+                                <div id="teacher-submission-list" class="bg-gray-50 rounded-lg border max-h-[60vh] overflow-y-auto"></div>
+                            </div>
+                            <div class="lg:col-span-1">
+                                <h3 class="text-xl font-semibold mb-4">Thống kê trong ngày</h3>
+                                <div class="bg-gray-50 p-4 rounded-lg border h-64 flex items-center justify-center">
+                                    <canvas id="submission-chart"></canvas>
+                                </div>
+                                <button id="export-csv-btn" class="w-full bg-green-600 text-white font-bold py-2 px-4 rounded-lg mt-4 hover:bg-green-700 transition"><i class="fa-solid fa-file-csv mr-2"></i>Xuất báo cáo CSV</button>
+                                
+                                <h3 class="text-xl font-semibold mb-4 mt-6">Quản lý môn học hôm nay</h3>
+                                <div id="daily-schedule-manager" class="bg-gray-50 p-4 rounded-lg border"></div>
+
+                            </div>
+                        </div>
+                    </div>
+                     <div id="tab-stats-teacher" class="tab-content hidden">
+                        <!-- Teacher stats content will be rendered here -->
+                    </div>
+
+                    <div id="tab-schedule-teacher" class="tab-content hidden">
+                        <h3 class="text-xl font-semibold mb-4">Quản lý Thời khóa biểu (Mặc định)</h3>
+                        <div id="schedule-manager" class="overflow-x-auto"></div>
+                        <div class="mt-4 text-right">
+                            <button id="save-schedule-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition"><i class="fa-solid fa-save mr-2"></i>Lưu Thời khóa biểu</button>
+                        </div>
+                    </div>
+
+                    <div id="tab-users-teacher" class="tab-content hidden">
+                        <h3 class="text-xl font-semibold mb-4">Quản lý Học sinh</h3>
+                        <div class="grid grid-cols-5 gap-x-4 gap-y-2 font-bold mb-2 px-2 border-b pb-2 text-sm md:text-base">
+                            <span class="col-span-2">Họ và tên</span>
+                            <span>Tổ</span>
+                            <span>Vai trò</span>
+                            <span>Mật khẩu</span>
+                        </div>
+                        <div id="user-role-manager" class="max-h-[50vh] overflow-y-auto border rounded-lg p-2"></div>
+                        
+                        <h3 class="text-xl font-semibold mt-8 mb-4">Đổi mật khẩu giáo viên</h3>
+                        <div class="max-w-sm space-y-3">
+                            <input type="password" id="new-password-input" placeholder="Mật khẩu mới" class="w-full p-2 border rounded">
+                            <input type="password" id="confirm-password-input" placeholder="Xác nhận mật khẩu mới" class="w-full p-2 border rounded">
+                            <button id="change-password-btn" class="w-full bg-orange-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-orange-600 transition">Đổi mật khẩu</button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+        <footer class="text-center text-sm text-gray-500 mt-4">
+            Phát triển bởi thầy Cấn Văn Trường - THCS Hữu Bằng, Xã Tây Phương, TP. Hà Nội &copy; 2025
+        </footer>
+    </div>
+
+    <!-- Modals -->
+    <div id="teacher-login-modal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white p-8 rounded-lg shadow-xl max-w-sm w-full m-4">
+            <h3 class="text-xl font-bold mb-4">Đăng nhập Giáo viên</h3>
+            <input type="password" id="teacher-password" placeholder="Nhập mật khẩu" class="w-full p-3 border rounded">
+            <p id="teacher-login-error" class="text-red-500 text-sm mt-2 h-4"></p>
+            <div class="mt-6 flex justify-end space-x-4">
+                <button onclick="closeModal('teacher-login-modal')" class="bg-gray-200 font-semibold py-2 px-6 rounded-lg hover:bg-gray-300">Hủy</button>
+                <button id="confirm-teacher-login-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700">Đăng nhập</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="submission-modal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white p-8 rounded-lg shadow-xl max-w-lg w-full m-4">
+            <h3 class="text-xl font-bold mb-2">Nộp bài môn: <span id="modal-subject-name"></span></h3>
+            <p class="text-gray-500 mb-4 text-sm">Hạn chót nộp lại trong ngày là 23:00.</p>
+            <div id="submission-preview-container" class="mb-4 text-center"></div>
+            <input type="file" id="file-input" accept="image/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+            <div id="submission-deadline-msg" class="text-red-500 font-semibold text-center mt-4"></div>
+            <div class="mt-6 flex justify-end space-x-4">
+                <button onclick="closeModal('submission-modal')" class="bg-gray-200 font-semibold py-2 px-6 rounded-lg hover:bg-gray-300">Đóng</button>
+                <button id="confirm-upload-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700">Xác nhận nộp</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="check-submission-modal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white p-8 rounded-lg shadow-xl max-w-2xl w-full m-4 max-h-[90vh] overflow-y-auto">
+            <h3 class="text-xl font-bold mb-1">Kiểm tra bài làm</h3>
+            <p class="text-gray-600 mb-4">Học sinh: <span id="check-student-name" class="font-semibold"></span> | Môn: <span id="check-subject-name" class="font-semibold"></span></p>
+            <div id="check-submission-content" class="mb-4 border rounded-lg p-2 min-h-[300px] flex items-center justify-center bg-gray-100">
+                <img id="check-submission-image" src="" class="max-w-full max-h-[50vh] object-contain">
+            </div>
+            <div id="check-history" class="text-sm space-y-2 mb-4"></div>
+            <textarea id="check-comment" placeholder="Thêm nhận xét mới..." class="w-full p-2 border rounded mb-4" rows="2"></textarea>
+            <div class="flex justify-between items-center">
+                <div id="check-status" class="text-sm font-semibold"></div>
+                <div class="flex justify-end space-x-4">
+                    <button onclick="closeModal('check-submission-modal')" class="bg-gray-200 font-semibold py-2 px-6 rounded-lg hover:bg-gray-300">Đóng</button>
+                    <button id="confirm-check-btn" class="bg-green-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-green-700">Lưu nhận xét</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+// Helper functions for modals
+function openModal(modalId) { document.getElementById(modalId).classList.add('active'); }
+function closeModal(modalId) { document.getElementById(modalId).classList.remove('active'); }
+
+document.addEventListener('DOMContentLoaded', () => {
+    // --- DATA & STATE ---
+    const App = {
+        state: {
+            currentUser: null,
+            currentRole: null,
+            currentDate: new Date().toISOString().slice(0, 10),
+            submissionChart: null,
+            charts: [],
+        },
+        db: {
+            students: [],
+            users: {},
+            schedule: {},
+            scheduleOverrides: {}, 
+        },
+        
+        loadData: function() {
+            const savedData = localStorage.getItem('class7a1_data_v4');
+            if (savedData) {
+                this.db = JSON.parse(savedData);
+                if (!this.db.scheduleOverrides) this.db.scheduleOverrides = {};
+                if (!this.db.users.studentPasswords) this.db.users.studentPasswords = {};
+            } else {
+                this.initDefaultData();
+            }
+        },
+
+        saveData: function() {
+            localStorage.setItem('class7a1_data_v4', JSON.stringify(this.db));
+        },
+
+        initDefaultData: function() {
+            const studentNames = [
+                "Đặng Diệp Anh", "Đặng Minh Anh", "Nguyễn Thị Diệp Anh", "Nguyễn Việt Anh", "Phan Văn Tuấn Anh", "Phan Vy Anh", "Nguyễn Bá Gia Bảo", "Phan Ích Gia Bảo", "Phan Bảo Châu", "Đỗ Minh Diệp", "Nguyễn Ngọc Diệp", "Vũ Ngọc Diệp", "Nguyễn Mỹ Duyên", "Nguyễn Tiến Đạt", "Vũ Minh Đức", "Nguyễn Minh Giang", "Phan Hải Hà", "Vũ Ngọc Hân", "Nguyễn Minh Hiếu", "Phan Lạc Minh Huy", "Nguyễn Thanh Huyền", "Phan Bảo Huyền", "Phan Gia Hưng", "Nguyễn Lan Khanh", "Nguyễn Bảo Khánh", "Nguyễn Thị Ngọc Khánh", "Nguyễn Thị Xuân Lan", "Nguyễn Tùng Lâm", "Vũ Hữu Phúc Lâm", "Phan Văn Bảo Nam", "Phan Văn Sơn Nam", "Phan Hạnh Nguyên", "La Tuệ Nhi", "Nguyễn Thị Phương Nhi", "Phan Phương Nhi", "Đỗ Thế Phong", "Nguyễn Tường Phúc", "Phan Thị Hà Phương", "Nguyễn Thị Phương Thảo", "Phan Ngọc Thảo", "Nguyễn Ngọc Anh Thư", "Phan Minh Thư", "Nguyễn Thu Trang", "Vũ Bảo Trang", "Nguyễn Lâm Tùng"
+            ];
+            this.db.users = {
+                teacherPassword: 'giaovien123',
+                teacherName: 'thầy Cấn Văn Trường',
+                roles: {},
+                studentPasswords: {}
+            };
+            this.db.students = studentNames.map((name, index) => {
+                const studentId = index + 1;
+                this.db.users.studentPasswords[studentId] = `hs${studentId}`;
+                return {
+                    id: studentId,
+                    name,
+                    team: Math.floor(index / 11) + 1,
+                    submissions: {}
+                };
+            });
+            this.db.schedule = {
+                1: ["Toán", "Ngữ văn", "Lịch sử và Địa lí"], 2: ["GDCD", "Ngoại ngữ", "KHTN"], 3: ["Toán", "Ngữ văn", "Nghệ thuật"], 4: ["KHTN", "Ngoại ngữ", "GDTC"], 5: ["Toán", "Ngữ văn", "Tin học"], 6: [], 0: []
+            };
+            this.db.scheduleOverrides = {};
+            this.saveData();
+        },
+        
+        getSubjectsForToday: function() {
+            if (this.db.scheduleOverrides[this.state.currentDate]) {
+                return this.db.scheduleOverrides[this.state.currentDate];
+            }
+            const dayOfWeek = new Date().getDay();
+            return this.db.schedule[dayOfWeek] || [];
+        },
+
+        getCheckableStudents: function() {
+            const role = this.state.currentRole;
+            const currentUserId = this.state.currentUser.id;
+            if (role === 'teacher') return this.db.students;
+            if (role === 'class_monitor') return this.db.students.filter(s => s.id !== currentUserId);
+            if (role === 'team_leader') {
+                const team = this.state.currentUser.team;
+                return this.db.students.filter(s => s.team === team && s.id !== currentUserId);
+            }
+            return [];
+        },
+        
+        stats: {
+            getDailySubjectStats: function(studentList) {
+                const subjects = App.getSubjectsForToday();
+                const stats = [];
+                const totalStudents = studentList.length;
+
+                subjects.forEach(subject => {
+                    let submittedCount = 0;
+                    studentList.forEach(student => {
+                        if (student.submissions?.[App.state.currentDate]?.[subject]) {
+                            submittedCount++;
+                        }
+                    });
+                    stats.push({
+                        subject: subject,
+                        submitted: submittedCount,
+                        notSubmitted: totalStudents - submittedCount
+                    });
+                });
+                return stats;
+            },
+
+            getDailyReviewStats: function(studentList) {
+                const stats = { teacher: 0, monitor: 0, leader: 0 };
+                const monitors = Object.keys(App.db.users.roles).filter(id => App.db.users.roles[id] === 'class_monitor');
+                const leaders = Object.keys(App.db.users.roles).filter(id => App.db.users.roles[id] === 'team_leader');
+
+                studentList.forEach(student => {
+                    const submissionsToday = student.submissions?.[App.state.currentDate] || {};
+                    Object.values(submissionsToday).forEach(submission => {
+                        if (submission.checks && submission.checks.length > 0) {
+                            submission.checks.forEach(check => {
+                                if (check.by === App.db.users.teacherName) {
+                                    stats.teacher++;
+                                } else {
+                                    const checkerId = App.db.students.find(s => s.name === check.by)?.id;
+                                    if (monitors.includes(String(checkerId))) {
+                                        stats.monitor++;
+                                    } else if (leaders.includes(String(checkerId))) {
+                                        stats.leader++;
+                                    }
+                                }
+                            });
+                        }
+                    });
+                });
+                return stats;
+            }
+        },
+
+        render: {
+            all: function() {
+                this.login();
+                if (App.state.currentUser) {
+                    this.userInfo();
+                    switch (App.state.currentRole) {
+                        case 'teacher': this.teacherDashboard(); break;
+                        case 'student':
+                        case 'team_leader':
+                        case 'class_monitor':
+                            this.studentDashboard(); break;
+                    }
+                }
+            },
+            
+            login: function() {
+                const select = document.getElementById('student-select');
+                select.innerHTML = '<option value="">-- Chọn tên học sinh --</option>';
+                App.db.students.sort((a,b) => a.name.localeCompare(b.name)).forEach(s => {
+                    select.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+                });
+            },
+            
+            userInfo: function() {
+                const infoDiv = document.getElementById('user-info');
+                if (!App.state.currentUser) {
+                    infoDiv.innerHTML = '';
+                    return;
+                }
+                let roleText = '';
+                switch(App.state.currentRole) {
+                    case 'teacher': roleText = ` (${App.db.users.teacherName})`; break;
+                    case 'team_leader': roleText = ` (Tổ trưởng tổ ${App.state.currentUser.team})`; break;
+                    case 'class_monitor': roleText = ' (Lớp phó học tập)'; break;
+                }
+                infoDiv.innerHTML = `
+                    <p class="font-semibold">${App.state.currentUser.name}${roleText}</p>
+                    <button id="logout-btn" class="text-xs text-indigo-200 hover:underline">Đăng xuất</button>
+                `;
+                document.getElementById('logout-btn').addEventListener('click', App.handlers.logout);
+            },
+
+            studentDashboard: function() {
+                const role = App.state.currentRole;
+                const container = document.getElementById('assignment-list');
+                const student = App.state.currentUser;
+                const subjects = App.getSubjectsForToday();
+                container.innerHTML = '';
+
+                let ownAssignmentsHTML = '';
+                if (subjects.length === 0) {
+                    ownAssignmentsHTML += '<p class="text-gray-500 mt-4">Hôm nay không có môn học nào cần nộp bài.</p>';
+                } else {
+                    subjects.forEach(subject => {
+                        const submission = student.submissions?.[App.state.currentDate]?.[subject];
+                        let statusHTML = '<span class="text-red-500 font-semibold">Chưa nộp</span>';
+                        if (submission) {
+                            const time = new Date(submission.timestamp).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                            statusHTML = `<span class="text-green-600 font-semibold">Đã nộp lúc ${time}</span>`;
+                            if (submission.checks && submission.checks.length > 0) {
+                                statusHTML += `<br><span class="text-blue-500 text-sm">Đã được kiểm tra</span>`;
+                                submission.checks.forEach(check => {
+                                    let timeLabel = check.time ? `<span class="text-gray-400">(${check.time})</span> ` : '';
+                                    statusHTML += `<div class="text-gray-600 text-sm italic ml-2 border-l-2 pl-2 mt-1">
+                                        <strong>${check.by}:</strong> ${check.comment} ${timeLabel}
+                                    </div>`;
+                                });
+                            }
+                        }
+                        const buttonText = (submission) ? 'Xem & Nộp lại' : 'Nộp bài';
+
+                        ownAssignmentsHTML += `
+                            <div class="bg-white p-4 rounded-lg border flex items-center justify-between mb-2">
+                                <div>
+                                    <p class="font-bold text-lg">${subject}</p>
+                                    <div class="text-sm">${statusHTML}</div>
+                                </div>
+                                <button data-subject="${subject}" class="submit-btn bg-blue-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-600 transition">
+                                    ${buttonText}
+                                </button>
+                            </div>
+                        `;
+                    });
+                }
+                container.innerHTML = ownAssignmentsHTML;
+
+                if (role === 'team_leader' || role === 'class_monitor') {
+                    document.getElementById('stats-tab-btn').classList.remove('hidden');
+                    const studentsToDisplay = App.getCheckableStudents();
+                    let checklistTitle = role === 'team_leader' ? `Thành viên Tổ ${student.team}` : 'Cả lớp';
+                    let checklistHTML = `<div class="mt-8"><h3 class="text-xl font-bold mb-4 border-b pb-2">Kiểm tra nộp bài: ${checklistTitle}</h3><div id="student-checklist-container" class="bg-gray-50 rounded-lg border max-h-[60vh] overflow-y-auto"></div></div>`;
+                    container.innerHTML += checklistHTML;
+                    
+                    const checklistContainer = document.getElementById('student-checklist-container');
+                    this.renderChecklist(checklistContainer, studentsToDisplay);
+                    this.statisticsDashboard('tab-stats', studentsToDisplay);
+                } else {
+                     document.getElementById('stats-tab-btn').classList.add('hidden');
+                }
+            },
+
+            renderChecklist: function(container, studentsToDisplay) {
+                container.innerHTML = '';
+                const subjects = App.getSubjectsForToday();
+                const totalAssignments = subjects.length;
+
+                if (studentsToDisplay.length === 0) {
+                    container.innerHTML = '<p class="text-center text-gray-500 p-4">Không có học sinh nào để hiển thị.</p>';
+                    return;
+                }
+
+                studentsToDisplay.sort((a,b) => a.name.localeCompare(b.name)).forEach(student => {
+                    const submissionsToday = student.submissions?.[App.state.currentDate] || {};
+                    const submittedCount = Object.keys(submissionsToday).length;
+                    
+                    let statusText = 'Chưa nộp';
+                    let statusClass = 'bg-red-100 text-red-800';
+                    if (totalAssignments > 0 && submittedCount === totalAssignments) {
+                        statusText = 'Đã nộp đủ'; statusClass = 'bg-green-100 text-green-800';
+                    } else if (submittedCount > 0) {
+                        statusText = `Nộp ${submittedCount}/${totalAssignments}`; statusClass = 'bg-yellow-100 text-yellow-800';
+                    } else if (totalAssignments === 0) {
+                        statusText = 'Không có bài'; statusClass = 'bg-gray-100 text-gray-800';
+                    }
+                    
+                    const row = document.createElement('div');
+                    row.className = 'p-3 border-b grid grid-cols-3 gap-2 items-center';
+                    row.innerHTML = `
+                        <span class="font-medium col-span-2">${student.name}</span>
+                        <span class="text-xs font-semibold rounded-full px-2 py-1 text-center ${statusClass}">${statusText}</span>
+                    `;
+                    const subjectStatusDiv = document.createElement('div');
+                    subjectStatusDiv.className = 'col-span-3 flex flex-wrap gap-2 mt-2';
+                    subjects.forEach(subject => {
+                        const submission = submissionsToday[subject];
+                        let iconClass = 'fa-regular fa-circle-xmark text-red-400';
+                        let title = `Chưa nộp môn ${subject}`;
+                        let cursor = 'cursor-default';
+                        if (submission) {
+                            iconClass = 'fa-solid fa-circle-check text-green-500';
+                            title = `Đã nộp môn ${subject}`;
+                            cursor = 'cursor-pointer';
+                            if (submission.checks && submission.checks.length > 0) {
+                                iconClass = 'fa-solid fa-user-check text-blue-500';
+                                title += `\nĐã được KT.`;
+                                submission.checks.forEach(c => {
+                                    let timeLabel = c.time ? ` (${c.time})` : '';
+                                    title += `\n- ${c.by}: ${c.comment}${timeLabel}`;
+                                });
+                            }
+                        }
+                        subjectStatusDiv.innerHTML += `<i data-student-id="${student.id}" data-subject="${subject}" title="${title}" class="submission-icon ${iconClass} ${cursor} text-lg"></i>`;
+                    });
+                    row.appendChild(subjectStatusDiv);
+                    container.appendChild(row);
+                });
+            },
+            
+            teacherDashboard: function() {
+                this.teacherSubmissionList();
+                this.submissionChart();
+                this.dailyScheduleEditor();
+                this.scheduleManager();
+                this.userRoleManager();
+                this.statisticsDashboard('tab-stats-teacher', App.db.students);
+            },
+            
+            teacherSubmissionList: function() {
+                const container = document.getElementById('teacher-submission-list');
+                this.renderChecklist(container, App.db.students);
+            },
+
+            submissionChart: function() {
+                const subjects = App.getSubjectsForToday();
+                const totalAssignments = subjects.length;
+                let complete = 0, partial = 0, none = 0;
+
+                if (totalAssignments > 0) {
+                    App.db.students.forEach(student => {
+                        const submittedCount = Object.keys(student.submissions?.[App.state.currentDate] || {}).length;
+                        if (submittedCount === totalAssignments) complete++;
+                        else if (submittedCount > 0) partial++;
+                        else none++;
+                    });
+                }
+                
+                const ctx = document.getElementById('submission-chart').getContext('2d');
+                if (App.state.submissionChart) App.state.submissionChart.destroy();
+                App.state.submissionChart = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Nộp đủ', 'Nộp thiếu', 'Chưa nộp'],
+                        datasets: [{
+                            data: [complete, partial, none],
+                            backgroundColor: ['#16a34a', '#f59e0b', '#ef4444'],
+                        }]
+                    },
+                    options: { 
+                        responsive: true, 
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                labels: {
+                                    generateLabels: function(chart) {
+                                        const data = chart.data;
+                                        if (data.labels.length && data.datasets.length) {
+                                            return data.labels.map((label, i) => {
+                                                let value = data.datasets[0].data[i];
+                                                return {
+                                                    text: `${label}: ${value}`,
+                                                    fillStyle: data.datasets[0].backgroundColor[i],
+                                                    strokeStyle: data.datasets[0].backgroundColor[i],
+                                                    lineWidth: 1,
+                                                    hidden: isNaN(data.datasets[0].data[i]) || chart.getDataVisibility(i) === false,
+                                                    index: i
+                                                };
+                                            });
+                                        }
+                                        return [];
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const label = context.label || '';
+                                        const value = context.raw;
+                                        return `${label}: ${value}`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            },
+
+            dailyScheduleEditor: function() {
+                const container = document.getElementById('daily-schedule-manager');
+                const subjects = App.getSubjectsForToday();
+                let subjectHTML = '<div class="space-y-2" id="daily-subject-list">';
+                subjects.forEach(subject => {
+                    subjectHTML += `
+                        <div class="flex justify-between items-center bg-blue-100 p-1.5 rounded text-sm">
+                            <span>${subject}</span>
+                            <button class="remove-daily-subject-btn text-red-500 hover:text-red-700 font-bold ml-2" data-subject="${subject}">&times;</button>
+                        </div>
+                    `;
+                });
+                subjectHTML += '</div>';
+
+                container.innerHTML = `
+                    ${subjectHTML}
+                    <div class="flex mt-3 gap-2">
+                        <input type="text" id="add-daily-subject-input" class="w-full p-1 border rounded text-sm" placeholder="Thêm môn...">
+                        <button id="add-daily-subject-btn" class="bg-blue-500 text-white px-3 rounded hover:bg-blue-600 text-sm font-bold">+</button>
+                    </div>
+                    <button id="reset-daily-schedule-btn" class="text-xs text-gray-500 hover:underline mt-2">Reset về TKB mặc định</button>
+                `;
+            },
+            
+            scheduleManager: function() {
+                const container = document.getElementById('schedule-manager');
+                const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+                let tableHTML = '<table class="w-full border-collapse border"><thead><tr class="bg-gray-100">';
+                days.forEach((day, index) => {
+                    if (index > 0 && index < 7) tableHTML += `<th class="border p-2">${day}</th>`;
+                });
+                tableHTML += '</tr></thead><tbody><tr>';
+                
+                for (let i = 1; i <= 6; i++) {
+                    const subjects = App.db.schedule[i] || [];
+                    tableHTML += `<td class="border p-2 align-top" data-day="${i}">`;
+                    subjects.forEach(subject => {
+                        tableHTML += `<div class="flex justify-between items-center bg-blue-100 p-1 rounded mb-1 text-sm"><div>${subject}</div><button class="remove-subject-btn text-red-500 ml-2 font-bold">&times;</button></div>`;
+                    });
+                    tableHTML += `<input type="text" class="add-subject-input w-full mt-2 p-1 border rounded text-sm" placeholder="Thêm môn..."></td>`;
+                }
+                tableHTML += '</tr></tbody></table>';
+                container.innerHTML = tableHTML;
+            },
+            
+            userRoleManager: function() {
+                const container = document.getElementById('user-role-manager');
+                container.innerHTML = '';
+                App.db.students.sort((a,b) => a.name.localeCompare(b.name)).forEach(student => {
+                    const role = App.db.users.roles[student.id] || 'student';
+                    const password = App.db.users.studentPasswords[student.id] || '';
+                    const row = document.createElement('div');
+                    row.className = 'grid grid-cols-5 gap-x-4 gap-y-2 items-center p-2 border-b';
+                    row.innerHTML = `
+                        <span class="col-span-2 text-sm">${student.name}</span>
+                        <input type="number" min="1" max="4" value="${student.team}" class="team-input border rounded p-1 text-sm w-16" data-student-id="${student.id}">
+                        <select data-student-id="${student.id}" class="role-select border rounded p-1 text-sm">
+                            <option value="student" ${role === 'student' ? 'selected' : ''}>Học sinh</option>
+                            <option value="team_leader" ${role === 'team_leader' ? 'selected' : ''}>Tổ trưởng</option>
+                            <option value="class_monitor" ${role === 'class_monitor' ? 'selected' : ''}>Lớp phó HT</option>
+                        </select>
+                        <input type="text" value="${password}" class="password-input border rounded p-1 text-sm" data-student-id="${student.id}">
+                    `;
+                    container.appendChild(row);
+                });
+            },
+
+            statisticsDashboard: function(containerId, studentList) {
+                const container = document.getElementById(containerId);
+                App.state.charts.forEach(chart => chart.destroy());
+                App.state.charts = [];
+
+                const subjectStats = App.stats.getDailySubjectStats(studentList);
+                const reviewStats = App.stats.getDailyReviewStats(studentList);
+
+                let html = `
+                    <h2 class="text-2xl font-bold mb-6">Thống kê nộp bài ngày ${new Date(App.state.currentDate).toLocaleDateString('vi-VN')}</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-4">Tình hình nộp bài theo môn</h3>
+                            <div id="subject-stats-container-${containerId}" class="space-y-6"></div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-4">Thống kê lượt nhận xét</h3>
+                            <div class="bg-gray-50 p-4 rounded-lg border h-80 flex items-center justify-center">
+                                <canvas id="review-chart-${containerId}"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML = html;
+
+                // Render subject charts
+                const subjectContainer = document.getElementById(`subject-stats-container-${containerId}`);
+                if(subjectStats.length > 0) {
+                    subjectStats.forEach((stat, index) => {
+                        const chartDiv = document.createElement('div');
+                        chartDiv.innerHTML = `<p class="font-semibold mb-2">${stat.subject}</p><canvas id="subject-chart-${containerId}-${index}" height="100"></canvas>`;
+                        subjectContainer.appendChild(chartDiv);
+                        const ctx = document.getElementById(`subject-chart-${containerId}-${index}`).getContext('2d');
+                        const chart = new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: ['Đã nộp', 'Chưa nộp'],
+                                datasets: [{
+                                    label: 'Số lượng',
+                                    data: [stat.submitted, stat.notSubmitted],
+                                    backgroundColor: ['#22c55e', '#ef4444'],
+                                    borderColor: ['#16a34a', '#b91c1c'],
+                                    borderWidth: 1
+                                }]
+                            },
+                            options: {
+                                indexAxis: 'y',
+                                plugins: {
+                                    legend: { display: false },
+                                    tooltip: {
+                                        callbacks: {
+                                            label: function(context) {
+                                                return `${context.label}: ${context.raw}`;
+                                            }
+                                        }
+                                    },
+                                    datalabels: {
+                                        anchor: 'end',
+                                        align: 'end'
+                                    }
+                                },
+                                scales: { 
+                                    x: { beginAtZero: true, ticks: { stepSize: 1 } } 
+                                }
+                            },
+                            plugins: [{
+                                id: 'barValueLabels',
+                                afterDatasetsDraw: function(chart, args, pluginOptions) {
+                                    const { ctx } = chart;
+                                    chart.data.datasets.forEach((dataset, i) => {
+                                        const meta = chart.getDatasetMeta(i);
+                                        meta.data.forEach((bar, index) => {
+                                            const data = dataset.data[index];
+                                            ctx.save();
+                                            ctx.font = "bold 14px Inter, Arial";
+                                            ctx.fillStyle = "#111827";
+                                            ctx.textAlign = "left";
+                                            ctx.textBaseline = "middle";
+                                            ctx.fillText(data, bar.x + 8, bar.y);
+                                            ctx.restore();
+                                        });
+                                    });
+                                }
+                            }]
+                        });
+                        App.state.charts.push(chart);
+                    });
+                } else {
+                    subjectContainer.innerHTML = '<p class="text-gray-500">Không có môn học nào hôm nay.</p>';
+                }
+
+                // Render review chart
+                const reviewCtx = document.getElementById(`review-chart-${containerId}`).getContext('2d');
+                const reviewChart = new Chart(reviewCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: [
+                            `Giáo viên${reviewStats.teacher > 0 ? ` (${reviewStats.teacher})` : ''}`,
+                            `Lớp phó HT${reviewStats.monitor > 0 ? ` (${reviewStats.monitor})` : ''}`,
+                            `Tổ trưởng${reviewStats.leader > 0 ? ` (${reviewStats.leader})` : ''}`
+                        ],
+                        datasets: [{
+                            label: 'Lượt nhận xét',
+                            data: [reviewStats.teacher, reviewStats.monitor, reviewStats.leader],
+                            backgroundColor: ['#3b82f6', '#f59e0b', '#84cc16'],
+                        }]
+                    },
+                    options: { 
+                        responsive: true, 
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                labels: {
+                                    generateLabels: function(chart) {
+                                        const data = chart.data;
+                                        if (data.labels.length && data.datasets.length) {
+                                            return data.labels.map((label, i) => {
+                                                let value = data.datasets[0].data[i];
+                                                return {
+                                                    text: `${label}`,
+                                                    fillStyle: data.datasets[0].backgroundColor[i],
+                                                    strokeStyle: data.datasets[0].backgroundColor[i],
+                                                    lineWidth: 1,
+                                                    hidden: isNaN(data.datasets[0].data[i]) || chart.getDataVisibility(i) === false,
+                                                    index: i
+                                                };
+                                            });
+                                        }
+                                        return [];
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const label = context.label || '';
+                                        const value = context.raw;
+                                        return `${label}: ${value}`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+                App.state.charts.push(reviewChart);
+            }
+        },
+
+        handlers: {
+            login: function() {
+                const studentId = document.getElementById('student-select').value;
+                const password = document.getElementById('student-password').value;
+                const errorEl = document.getElementById('student-login-error');
+                
+                if (!studentId) {
+                    errorEl.textContent = 'Vui lòng chọn tên của bạn.';
+                    return;
+                }
+                if (!password) {
+                    errorEl.textContent = 'Vui lòng nhập mật khẩu.';
+                    return;
+                }
+
+                const correctPassword = App.db.users.studentPasswords[studentId];
+                if (password === correctPassword) {
+                    errorEl.textContent = '';
+                    App.state.currentUser = App.db.students.find(s => s.id == studentId);
+                    const role = App.db.users.roles[studentId];
+                    App.state.currentRole = role || 'student';
+                    
+                    document.getElementById('current-date').textContent = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' });
+                    App.utils.switchView('dashboard-view');
+                    App.render.all();
+                } else {
+                    errorEl.textContent = 'Mật khẩu không chính xác.';
+                }
+            },
+
+            logout: function() {
+                App.state.currentUser = null;
+                App.state.currentRole = null;
+                document.getElementById('student-password').value = '';
+                document.getElementById('password-container').classList.add('hidden');
+                document.getElementById('student-login-error').textContent = '';
+                App.utils.switchView('login-view');
+                App.render.userInfo();
+            },
+
+            teacherLogin: function() {
+                const password = document.getElementById('teacher-password').value;
+                const errorEl = document.getElementById('teacher-login-error');
+                if (password === App.db.users.teacherPassword) {
+                    App.state.currentUser = { id: 0, name: App.db.users.teacherName };
+                    App.state.currentRole = 'teacher';
+                    closeModal('teacher-login-modal');
+                    document.getElementById('teacher-password').value = '';
+                    errorEl.textContent = '';
+                    App.utils.switchView('teacher-view');
+                    App.render.all();
+                } else {
+                    errorEl.textContent = 'Mật khẩu không chính xác.';
+                }
+            },
+            
+            openSubmissionModal: function(e) {
+                const subject = e.target.dataset.subject;
+                const student = App.state.currentUser;
+                const submission = student.submissions?.[App.state.currentDate]?.[subject];
+                
+                document.getElementById('modal-subject-name').textContent = subject;
+                document.getElementById('confirm-upload-btn').dataset.subject = subject;
+                
+                const previewContainer = document.getElementById('submission-preview-container');
+                if (submission && submission.url) {
+                    previewContainer.innerHTML = `<img src="${submission.url}" class="max-w-full max-h-48 mx-auto mb-4 border rounded"><p class="text-sm text-gray-500">Bạn đã nộp bài này. Chọn file mới sẽ ghi đè lên bài cũ.</p>`;
+                } else {
+                    previewContainer.innerHTML = '';
+                }
+
+                const deadlineMsg = document.getElementById('submission-deadline-msg');
+                const uploadBtn = document.getElementById('confirm-upload-btn');
+                const fileInput = document.getElementById('file-input');
+                fileInput.value = '';
+
+                if (new Date().getHours() >= 23) {
+                    deadlineMsg.textContent = 'Đã qua 23h, bạn không thể nộp lại bài.';
+                    uploadBtn.disabled = true;
+                    uploadBtn.classList.add('bg-gray-400', 'cursor-not-allowed');
+                    fileInput.disabled = true;
+                } else {
+                    deadlineMsg.textContent = '';
+                    uploadBtn.disabled = false;
+                    uploadBtn.classList.remove('bg-gray-400', 'cursor-not-allowed');
+                    fileInput.disabled = false;
+                }
+                
+                openModal('submission-modal');
+            },
+            
+            submitAssignment: function(e) {
+                const subject = e.target.dataset.subject;
+                const file = document.getElementById('file-input').files[0];
+                if (!file) {
+                    alert('Vui lòng chọn một file ảnh.');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const imageUrl = event.target.result;
+                    const student = App.state.currentUser;
+                    
+                    if (!student.submissions[App.state.currentDate]) {
+                        student.submissions[App.state.currentDate] = {};
+                    }
+                    
+                    student.submissions[App.state.currentDate][subject] = {
+                        url: imageUrl,
+                        timestamp: new Date().toISOString(),
+                        status: 'submitted',
+                        checks: []
+                    };
+                    
+                    App.saveData();
+                    closeModal('submission-modal');
+                    App.render.studentDashboard();
+                };
+                reader.readAsDataURL(file);
+            },
+            
+            openCheckModal: function(e) {
+                if (!e.target.classList.contains('submission-icon') || !e.target.dataset.studentId) return;
+                
+                const studentId = e.target.dataset.studentId;
+                const subject = e.target.dataset.subject;
+                const student = App.db.students.find(s => s.id == studentId);
+                const submission = student?.submissions?.[App.state.currentDate]?.[subject];
+                
+                if (!submission) return;
+
+                document.getElementById('check-student-name').textContent = student.name;
+                document.getElementById('check-subject-name').textContent = subject;
+                document.getElementById('check-submission-image').src = submission.url;
+                document.getElementById('check-comment').value = '';
+                
+                const historyDiv = document.getElementById('check-history');
+                historyDiv.innerHTML = '';
+                if (submission.checks && submission.checks.length > 0) {
+                     historyDiv.innerHTML = '<p class="font-semibold mb-1">Các nhận xét trước:</p>';
+                     submission.checks.forEach(check => {
+                        let timeLabel = check.time ? `<span class="text-gray-400 ml-2">(${check.time})</span>` : '';
+                        historyDiv.innerHTML += `<div class="bg-gray-100 p-2 rounded-md"><strong>${check.by}:</strong> ${check.comment} ${timeLabel}</div>`;
+                     });
+                } else {
+                    historyDiv.innerHTML = '<p class="text-gray-500">Chưa có nhận xét nào.</p>';
+                }
+
+                document.getElementById('confirm-check-btn').dataset.studentId = studentId;
+                document.getElementById('confirm-check-btn').dataset.subject = subject;
+                
+                openModal('check-submission-modal');
+            },
+            
+            confirmCheck: function(e) {
+                const studentId = e.target.dataset.studentId;
+                const subject = e.target.dataset.subject;
+                const comment = document.getElementById('check-comment').value;
+                
+                if (!comment.trim()) {
+                    alert('Vui lòng nhập nhận xét.');
+                    return;
+                }
+
+                const student = App.db.students.find(s => s.id == studentId);
+                const submission = student.submissions[App.state.currentDate][subject];
+                
+                submission.status = 'checked';
+                if (!submission.checks) {
+                    submission.checks = [];
+                }
+                // Ghi thời gian nhận xét
+                submission.checks.push({
+                    by: App.state.currentUser.name,
+                    comment: comment,
+                    time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                });
+                
+                App.saveData();
+                closeModal('check-submission-modal');
+                
+                if(App.state.currentRole === 'teacher') {
+                    App.render.teacherDashboard();
+                } else {
+                    App.render.studentDashboard();
+                }
+            },
+            
+            saveSchedule: function() {
+                const scheduleTable = document.getElementById('schedule-manager');
+                scheduleTable.querySelectorAll('td[data-day]').forEach(cell => {
+                    const day = cell.dataset.day;
+                    const subjects = Array.from(cell.querySelectorAll('.flex > div:first-child')).map(div => div.textContent);
+                    App.db.schedule[day] = subjects;
+                });
+                App.saveData();
+                alert('Đã lưu Thời khóa biểu thành công!');
+            },
+
+            updateRole: function(e) {
+                if (!e.target.classList.contains('role-select')) return;
+                const studentId = e.target.dataset.studentId;
+                const newRole = e.target.value;
+                if (newRole === 'student') {
+                    delete App.db.users.roles[studentId];
+                } else {
+                    App.db.users.roles[studentId] = newRole;
+                }
+                App.saveData();
+            },
+
+            updateTeam: function(e) {
+                 if (!e.target.classList.contains('team-input')) return;
+                 const studentId = e.target.dataset.studentId;
+                 const newTeam = parseInt(e.target.value, 10);
+                 if (newTeam >= 1 && newTeam <= 4) {
+                    const student = App.db.students.find(s => s.id == studentId);
+                    if(student) {
+                        student.team = newTeam;
+                        App.saveData();
+                    }
+                 } else {
+                    alert('Tổ phải là một số từ 1 đến 4.');
+                    e.target.value = App.db.students.find(s => s.id == studentId).team;
+                 }
+            },
+
+            updateStudentPassword: function(e) {
+                if (!e.target.classList.contains('password-input')) return;
+                const studentId = e.target.dataset.studentId;
+                const newPassword = e.target.value.trim();
+                if (newPassword) {
+                    App.db.users.studentPasswords[studentId] = newPassword;
+                    App.saveData();
+                } else {
+                    alert('Mật khẩu không được để trống.');
+                    e.target.value = App.db.users.studentPasswords[studentId];
+                }
+            },
+            
+            changePassword: function() {
+                const newPassInput = document.getElementById('new-password-input');
+                const confirmPassInput = document.getElementById('confirm-password-input');
+                
+                if (newPassInput.value.length < 6) {
+                    alert('Mật khẩu mới phải có ít nhất 6 ký tự.');
+                    return;
+                }
+                if (newPassInput.value !== confirmPassInput.value) {
+                    alert('Mật khẩu xác nhận không khớp.');
+                    return;
+                }
+
+                App.db.users.teacherPassword = newPassInput.value;
+                App.saveData();
+                alert('Đổi mật khẩu giáo viên thành công!');
+                newPassInput.value = '';
+                confirmPassInput.value = '';
+            },
+
+            exportCSV: function() {
+                const date = App.state.currentDate;
+                const subjects = App.getSubjectsForToday();
+                
+                if (subjects.length === 0) {
+                    alert('Hôm nay không có môn nào để xuất báo cáo.');
+                    return;
+                }
+
+                let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
+                csvContent += "STT,Họ và tên," + subjects.join(',') + ",Hoàn thành\n";
+
+                App.db.students.sort((a,b) => a.name.localeCompare(b.name)).forEach((student, index) => {
+                    let row = `${index + 1},"${student.name}",`;
+                    let submittedCount = 0;
+                    const submissionsToday = student.submissions?.[date] || {};
+
+                    subjects.forEach(subject => {
+                        const submission = submissionsToday[subject];
+                        if (submission) {
+                            const time = new Date(submission.timestamp).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                            row += `"${time}",`;
+                            submittedCount++;
+                        } else {
+                            row += "Chưa nộp,";
+                        }
+                    });
+                    row += `"${submittedCount}/${subjects.length}"\n`;
+                    csvContent += row;
+                });
+
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", `Bao_cao_nop_bai_7A1_${date}.csv`);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            },
+        },
+
+        utils: {
+            switchView: function(viewId) {
+                document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+                document.getElementById(viewId).classList.add('active');
+            },
+            switchTab: function(tabId, context) {
+                context.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                context.querySelectorAll('.tab-content').forEach(content => content.classList.add('hidden'));
+                
+                const button = context.querySelector(`[data-tab="${tabId}"]`);
+                if (button) {
+                    button.classList.add('active');
+                }
+                
+                const tabContent = context.querySelector(`#tab-${tabId}`);
+                if (tabContent) {
+                    tabContent.classList.remove('hidden');
+                    tabContent.classList.add('active');
+                }
+            }
+        },
+        
+        init: function() {
+            this.loadData();
+            this.render.all();
+            this.setupEventListeners();
+        },
+
+        setupEventListeners: function() {
+            document.getElementById('student-select').addEventListener('change', (e) => {
+                const passwordContainer = document.getElementById('password-container');
+                if (e.target.value) {
+                    passwordContainer.classList.remove('hidden');
+                } else {
+                    passwordContainer.classList.add('hidden');
+                }
+            });
+            document.getElementById('login-btn').addEventListener('click', this.handlers.login);
+            document.getElementById('student-password').addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') this.handlers.login();
+            });
+            document.getElementById('teacher-login-prompt-btn').addEventListener('click', () => openModal('teacher-login-modal'));
+            document.getElementById('confirm-teacher-login-btn').addEventListener('click', this.handlers.teacherLogin);
+            document.getElementById('teacher-password').addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') this.handlers.teacherLogin();
+            });
+
+            document.getElementById('assignment-list').addEventListener('click', (e) => {
+                if(e.target.classList.contains('submit-btn')) {
+                    this.handlers.openSubmissionModal(e);
+                } else if (e.target.classList.contains('submission-icon')) {
+                    const role = App.state.currentRole;
+                    if (role === 'team_leader' || role === 'class_monitor' || role === 'teacher') {
+                        this.handlers.openCheckModal(e);
+                    }
+                }
+            });
+            document.getElementById('confirm-upload-btn').addEventListener('click', this.handlers.submitAssignment);
+            
+            document.getElementById('student-tabs').addEventListener('click', (e) => {
+                 if (e.target.matches('.tab-btn')) {
+                    const tabId = e.target.dataset.tab;
+                    this.utils.switchTab(tabId, document.getElementById('dashboard-view'));
+                }
+            });
+
+            document.querySelector('#teacher-view .flex.border-b').addEventListener('click', (e) => {
+                if (e.target.matches('.tab-btn')) {
+                    const tabId = e.target.dataset.tab;
+                    const contentId = `tab-${tabId}-teacher`;
+                    const context = document.getElementById('teacher-view');
+                    
+                    context.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                    context.querySelectorAll('.tab-content').forEach(content => content.classList.add('hidden'));
+                    
+                    e.target.classList.add('active');
+                    const tabContent = document.getElementById(contentId);
+                    if (tabContent) {
+                        tabContent.classList.remove('hidden');
+                        tabContent.classList.add('active');
+                    }
+                }
+            });
+            
+            document.getElementById('teacher-submission-list').addEventListener('click', this.handlers.openCheckModal);
+            document.getElementById('confirm-check-btn').addEventListener('click', this.handlers.confirmCheck);
+            document.getElementById('export-csv-btn').addEventListener('click', this.handlers.exportCSV);
+
+            document.getElementById('daily-schedule-manager').addEventListener('click', e => {
+                const updateAndRerender = () => {
+                    App.saveData();
+                    App.render.teacherDashboard();
+                };
+
+                if (e.target.id === 'add-daily-subject-btn') {
+                    const input = document.getElementById('add-daily-subject-input');
+                    const subjectName = input.value.trim();
+                    if(subjectName) {
+                        let subjects = App.getSubjectsForToday().slice();
+                        if (!subjects.includes(subjectName)) {
+                            subjects.push(subjectName);
+                            App.db.scheduleOverrides[App.state.currentDate] = subjects;
+                            updateAndRerender();
+                        }
+                        input.value = '';
+                    }
+                }
+                if (e.target.classList.contains('remove-daily-subject-btn')) {
+                    const subjectToRemove = e.target.dataset.subject;
+                    let subjects = App.getSubjectsForToday().slice();
+                    App.db.scheduleOverrides[App.state.currentDate] = subjects.filter(s => s !== subjectToRemove);
+                    updateAndRerender();
+                }
+                if (e.target.id === 'reset-daily-schedule-btn') {
+                    delete App.db.scheduleOverrides[App.state.currentDate];
+                    updateAndRerender();
+                }
+            });
+
+            const scheduleManager = document.getElementById('schedule-manager');
+            scheduleManager.addEventListener('click', e => {
+                if (e.target.classList.contains('remove-subject-btn')) {
+                    e.target.parentElement.remove();
+                }
+            });
+            scheduleManager.addEventListener('keyup', e => {
+                if (e.key === 'Enter' && e.target.classList.contains('add-subject-input')) {
+                    const subjectName = e.target.value.trim();
+                    if (subjectName) {
+                        const newSubjectDiv = document.createElement('div');
+                        newSubjectDiv.className = 'flex justify-between items-center bg-blue-100 p-1 rounded mb-1 text-sm';
+                        newSubjectDiv.innerHTML = `<div>${subjectName}</div><button class="remove-subject-btn text-red-500 hover:text-red-700 font-bold ml-2">&times;</button>`;
+                        e.target.before(newSubjectDiv);
+                        e.target.value = '';
+                    }
+                }
+            });
+            document.getElementById('save-schedule-btn').addEventListener('click', this.handlers.saveSchedule);
+
+            const userManager = document.getElementById('user-role-manager');
+            userManager.addEventListener('change', this.handlers.updateRole);
+            userManager.addEventListener('change', this.handlers.updateTeam);
+            userManager.addEventListener('change', this.handlers.updateStudentPassword);
+            document.getElementById('change-password-btn').addEventListener('click', this.handlers.changePassword);
+        }
+    };
+
+    App.init();
+});
+</script>
+<script>
+function updateRealtimeClock() {
+    const clock = document.getElementById('realtime-clock');
+    if (!clock) return;
+    const now = new Date();
+    const h = now.getHours().toString().padStart(2, '0');
+    const m = now.getMinutes().toString().padStart(2, '0');
+    const s = now.getSeconds().toString().padStart(2, '0');
+    clock.textContent = `${h}:${m}:${s}`;
+}
+setInterval(updateRealtimeClock, 1000);
+document.addEventListener('DOMContentLoaded', updateRealtimeClock);
+</script>
+</body>
+</html>
